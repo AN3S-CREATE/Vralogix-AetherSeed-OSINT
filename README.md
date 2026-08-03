@@ -127,7 +127,7 @@ docker compose --profile worker up           # + Celery worker + Redis
 docker compose --profile full up             # everything (+ Postgres)
 ```
 
-API docs at http://localhost:8000/docs. Health at `/health`, Prometheus metrics
+API docs at <http://localhost:8000/docs>. Health at `/health`, Prometheus metrics
 at `/metrics`.
 
 ---
@@ -174,7 +174,7 @@ structured envelope with `category` (transient / permanent / policy) and a
 ## CLI reference
 
 | command | purpose |
-|---|---|
+| --- | --- |
 | `investigate` | Run a full investigation (see `--help` for all flags). |
 | `runs` | List recent runs. |
 | `seeds <run_id> [--approve ID] [--reject ID]` | Human-in-the-loop seed review. |
@@ -207,8 +207,15 @@ enrichers, LLM backends, graph stores).
 
 ## Repository mirrors
 
-Commits are mirrored to three GitHub remotes. Use `scripts/push_all.sh` (or
-`.ps1`) after committing — see [`CLAUDE.md`](CLAUDE.md).
+**Canonical:** [`AN3S-CREATE/Vralogix-AetherSeed-OSINT`](https://github.com/AN3S-CREATE/Vralogix-AetherSeed-OSINT).
+
+Automated mirrors (GitHub Actions on push to `main`):
+
+- [`veralogix-group-innovation/Vralogix-AetherSeed-OSINT`](https://github.com/veralogix-group-innovation/Vralogix-AetherSeed-OSINT)
+- [`AN3S-at-CREATE/Vralogix-AetherSeed-OSINT`](https://github.com/AN3S-at-CREATE/Vralogix-AetherSeed-OSINT)
+
+Configure secret `MIRROR_TOKEN` on the canonical repo. Manual sync:
+`scripts/push_all.sh` / `.ps1`. See [`CLAUDE.md`](CLAUDE.md).
 
 ## License
 

@@ -36,7 +36,12 @@ jobs:
         run: uv run mypy aetherseed
 
       - name: Pytest (offline suite + coverage)
-        run: uv run pytest --cov=aetherseed --cov-report=term-missing --cov-report=xml
+        # --cov-fail-under guards against coverage regressions. The floor sits a
+        # couple of points below the current total (~80%) so a single small change
+        # never flakes CI; raise it as coverage improves.
+        run: >-
+          uv run pytest --cov=aetherseed --cov-report=term-missing
+          --cov-report=xml --cov-fail-under=78
 
       - name: Alembic migration applies cleanly
         env:

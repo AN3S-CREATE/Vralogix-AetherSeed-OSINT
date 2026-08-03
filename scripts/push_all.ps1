@@ -1,9 +1,11 @@
 <#
 .SYNOPSIS
-  Push the current branch to ALL three AetherSeed mirrors, individually.
+  Push the current branch to ALL AetherSeed remotes, individually.
 .DESCRIPTION
-  Adds any missing remotes first, then pushes to each separately so one failing
-  remote does not block the others.
+  Canonical remote is an3s (AN3S-CREATE). Sister mirrors are veralogix and
+  an3s-at. Prefer pushing to an3s/origin and letting CI Mirror workflow sync
+  the sisters; use this helper for a manual full sync.
+  Each remote is pushed separately so one failure does not block the others.
 .EXAMPLE
   ./scripts/push_all.ps1
   ./scripts/push_all.ps1 -Branch main
@@ -15,11 +17,11 @@ $ErrorActionPreference = "Continue"
 $remotes = [ordered]@{
   an3s      = "https://github.com/AN3S-CREATE/Vralogix-AetherSeed-OSINT.git"
   veralogix = "https://github.com/veralogix-group-innovation/Vralogix-AetherSeed-OSINT.git"
-  catalyst  = "https://github.com/VeralogixCatalyst/Vralogix-AetherSeed-OSINT.git"
+  "an3s-at" = "https://github.com/AN3S-at-CREATE/Vralogix-AetherSeed-OSINT.git"
 }
 
 if (-not $Branch) { $Branch = (git rev-parse --abbrev-ref HEAD).Trim() }
-Write-Host "Pushing branch '$Branch' to all mirrors..."
+Write-Host "Pushing branch '$Branch' to all remotes..."
 
 $failed = @()
 foreach ($name in $remotes.Keys) {
@@ -39,4 +41,4 @@ if ($failed.Count -ne 0) {
   Write-Error "Completed with failures: $($failed -join ', ')"
   exit 1
 }
-Write-Host "All mirrors updated."
+Write-Host "All remotes updated."

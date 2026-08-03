@@ -1,0 +1,67 @@
+# Mirror canonical repo → sister remotes
+#
+# Source of truth: AN3S-CREATE/Vralogix-AetherSeed-OSINT
+# Mirrors:
+#   - veralogix-group-innovation/Vralogix-AetherSeed-OSINT
+#   - AN3S-at-CREATE/Vralogix-AetherSeed-OSINT
+#
+# Requires repo secret MIRROR_TOKEN: a PAT (or fine-grained token) with
+# contents:write on both mirror repositories. Only runs on the canonical repo.
+
+name: Mirror
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-main
+  cancel-in-progress: false
+
+jobs:
+  push-mirrors:
+    name: push to veralogix + an3s-at
+    if: github.repository == 'AN3S-CREATE/Vralogix-AetherSeed-OSINT'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mirror to sister remotes
+        env:
+          MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MIRROR_TOKEN:-}" ]; then
+            echo "::error::MIRROR_TOKEN secret is not set on AN3S-CREATE/Vralogix-AetherSeed-OSINT"
+            exit 1
+          fi
+
+          auth_url() {
+            # x-access-token works for classic PATs and fine-grained tokens
+            echo "https://x-access-token:${MIRROR_TOKEN}@github.com/$1.git"
+          }
+
+          git remote add veralogix "$(auth_url veralogix-group-innovation/Vralogix-AetherSeed-OSINT)"
+          git remote add an3s-at "$(auth_url AN3S-at-CREATE/Vralogix-AetherSeed-OSINT)"
+
+          branch="${GITHUB_REF_NAME}"
+          echo "Mirroring branch '${branch}' + tags..."
+
+          failed=0
+          for remote in veralogix an3s-at; do
+            echo "  -> ${remote}"
+            if ! git push "${remote}" "HEAD:refs/heads/${branch}"; then
+              echo "::error::push to ${remote} (branch) failed"
+              failed=1
+            fi
+            if ! git push "${remote}" --tags; then
+              echo "::warning::push to ${remote} (tags) failed"
+            fi
+          done
+          exit "${failed}"

@@ -10,20 +10,25 @@ Local-first, resilient, auditable OSINT investigative research platform. Python
 knowledge graph. The platform runs **fully offline** with graceful degradation
 (no Ollama → deterministic heuristics; no Playwright → static fetch only).
 
-## ⚠️ Git rule — MANDATORY multi-remote push
+## ⚠️ Git rule — canonical repo + automated mirrors
 
-This repository is mirrored across **three** GitHub remotes. Whenever a commit is
-made to this repo, it **must be committed and pushed to all three**:
+**Canonical (source of truth):** `AN3S-CREATE/Vralogix-AetherSeed-OSINT`
+(`an3s` / `origin`).
 
-| remote name | URL |
-|-------------|-----|
-| `an3s` (origin) | https://github.com/AN3S-CREATE/Vralogix-AetherSeed-OSINT.git |
-| `veralogix`     | https://github.com/veralogix-group-innovation/Vralogix-AetherSeed-OSINT.git |
-| `catalyst`      | https://github.com/VeralogixCatalyst/Vralogix-AetherSeed-OSINT.git |
+On every push to `main` on the canonical repo, GitHub Actions
+(`.github/workflows/mirror.yml`) mirrors `main` + tags to:
 
-**How:** after committing, run the helper which pushes the current branch to
-every remote individually (each is pushed separately so one failing remote does
-not block the others):
+| remote name | URL | role |
+| ------------- | ----- | ------ |
+| `an3s` (origin) | <https://github.com/AN3S-CREATE/Vralogix-AetherSeed-OSINT.git> | canonical |
+| `veralogix` | <https://github.com/veralogix-group-innovation/Vralogix-AetherSeed-OSINT.git> | automated mirror |
+| `an3s-at` | <https://github.com/AN3S-at-CREATE/Vralogix-AetherSeed-OSINT.git> | automated mirror |
+
+**Do not use** `VeralogixCatalyst/Vralogix-AetherSeed-OSINT` — it is retired.
+
+**How to push:** normally push only to `origin` / `an3s`. CI handles the
+mirrors (requires repo secret `MIRROR_TOKEN` with write access to both sister
+repos). For a manual full sync of every remote:
 
 ```bash
 # POSIX / Git Bash
@@ -33,17 +38,16 @@ not block the others):
 ./scripts/push_all.ps1
 ```
 
-The helper adds any missing remotes automatically. Do **not** push to only one
-remote. Agents must never invent new remotes or force-push without explicit
-human instruction. Pushing is an outward action — only push when the human has
-asked you to (or has durably authorized it); otherwise commit locally and tell
-them to run the helper.
+The helper adds any missing remotes automatically. Agents must never invent new
+remotes or force-push without explicit human instruction. Pushing is an outward
+action — only push when the human has asked you to (or has durably authorized
+it); otherwise commit locally and tell them to push / run the helper.
 
 ## Dev commands
 
 ```bash
 uv sync --extra dev            # install
-uv run pytest                  # tests (72, offline)
+uv run pytest                  # tests (120, offline)
 uv run ruff check aetherseed tests
 uv run mypy aetherseed         # strict, must stay clean
 uv run aetherseed doctor       # backend health
